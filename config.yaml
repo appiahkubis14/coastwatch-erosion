@@ -1,0 +1,206 @@
+# Coastal Erosion Digital Twin — Configuration
+# Copernicus Master's in Digital Earth | Samuel Appiah Kubi
+
+project:
+  name: "Coastal Erosion Digital Twin"
+  version: "1.0.0"
+  author: "Samuel Appiah Kubi"
+  institution: "Paris Lodron University Salzburg"
+  license: "MIT"
+
+study_area:
+  bounds:
+    min_lon: -3.2
+    max_lon: 1.2
+    min_lat: 4.5
+    max_lat: 6.5
+  sites:
+    - name: "Keta"
+      lon: -0.9
+      lat: 5.9
+      priority: "highest"
+    - name: "Fuvemeh"
+      lon: -0.8
+      lat: 5.9
+      priority: "high"
+    - name: "Komenda"
+      lon: -1.2
+      lat: 5.1
+      priority: "medium"
+    - name: "Grand-Bassam"
+      lon: -3.7
+      lat: 5.2
+      priority: "medium"
+
+temporal:
+  start_date: "2015-01-01"
+  end_date: "2024-12-31"
+  train_start: "2015-01-01"
+  train_end: "2020-12-31"
+  val_start: "2021-01-01"
+  val_end: "2022-12-31"
+  test_start: "2023-01-01"
+  test_end: "2024-12-31"
+
+credentials:
+  copernicus_user: "YOUR_COPERNICUS_USER"
+  copernicus_password: "YOUR_COPERNICUS_PASSWORD"
+  cds_api_key: "YOUR_CDS_API_KEY"
+  cds_api_url: "https://cds.climate.copernicus.eu/api/v2"
+  usgs_username: "YOUR_USGS_USERNAME"
+  usgs_password: "YOUR_USGS_PASSWORD"
+
+data_sources:
+  sentinel1:
+    enabled: true
+    product: "GRD"
+    polarisation: ["VV", "VH"]
+    resolution: 10
+    orbit_direction: "ASCENDING"
+  sentinel2:
+    enabled: true
+    product: "L2A"
+    bands: ["B2", "B3", "B4", "B8", "B11", "B12"]
+    resolution: 10
+    max_cloud_cover: 20
+  landsat:
+    enabled: true
+    product: "Collection2 Level2"
+    bands: ["B2", "B3", "B4", "B5", "B6", "B7"]
+    resolution: 30
+  uav:
+    enabled: false
+    resolution_cm: 3
+    path: "data/raw/uav/"
+  era5:
+    enabled: true
+    variables: ["swh", "mwss", "u10", "v10", "sp"]
+    pressure_levels: null
+  gesla:
+    enabled: true
+    stations: ["tema", "takoradi"]
+    base_url: "https://gesla787.blob.core.windows.net/files/"
+  chirps:
+    enabled: true
+    base_url: "https://data.chc.ucsb.edu/products/CHIRPS-2.0/africa_daily/tifs/p05/"
+
+preprocessing:
+  target_crs: "EPSG:32630"  # UTM 30N (Ghana)
+  target_resolution: 10     # metres
+  cloud_mask_threshold: 0.30
+  speckle_filter: "refined_lee"
+  speckle_window: 5
+  composite_frequency: "monthly"
+  composite_method: "median"
+  dem_path: "data/raw/nasadem/nasadem_ghana.tif"
+
+features:
+  spectral:
+    - NDWI
+    - MNDWI
+    - NDVI
+    - SAVI
+  sar_texture:
+    - entropy
+    - contrast
+    - homogeneity
+  hydrodynamic:
+    - significant_wave_height
+    - wave_direction
+    - wind_speed
+    - tide_level
+  morphometric:
+    - slope
+    - aspect
+  n_channels: 12
+
+model:
+  name: "Swin-UNETR"
+  in_channels: 12
+  out_channels: 1
+  img_size: 512
+  patch_size: 4
+  embed_dim: 96
+  depths: [2, 2, 6, 2]
+  num_heads: [3, 6, 12, 24]
+  window_size: 7
+  drop_rate: 0.0
+  attn_drop_rate: 0.0
+  drop_path_rate: 0.1
+
+training:
+  epochs: 100
+  batch_size: 8
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  scheduler: "cosine_annealing_warm_restarts"
+  warmup_epochs: 5
+  early_stopping_patience: 20
+  mixed_precision: true
+  gradient_accumulation: 4
+  seed: 42
+  num_workers: 4
+  pin_memory: true
+
+loss:
+  focal_gamma: 2.0
+  focal_alpha: 0.25
+  dice_weight: 0.3
+  boundary_weight: 0.3
+  focal_weight: 0.4
+
+inference:
+  tile_size: 512
+  stride: 256
+  threshold: 0.5
+  blend_method: "hanning"
+  min_shoreline_length_m: 100
+  batch_size: 4
+
+erosion:
+  transect_spacing_m: 50
+  transect_length_m: 500
+  baseline_distance_m: 100
+  min_years: 5
+  confidence_interval: 0.95
+  smoothing_sigma: 1.0
+
+forecast:
+  horizon_months: [1, 3, 6]
+  lstm_hidden_size: 128
+  lstm_num_layers: 2
+  dropout: 0.2
+  bayesian: true
+  mc_dropout_samples: 30
+  sequence_length: 24  # months of history
+  learning_rate: 0.001
+  epochs: 200
+
+export:
+  cog: true
+  geojson: true
+  csv: true
+  stac: true
+  dashboard: true
+  output_dir: "data/outputs"
+
+dashboard:
+  tile_provider: "CartoDB Voyager"
+  default_view:
+    lon: -1.0
+    lat: 5.5
+    zoom: 8
+  port: 8080
+
+validation:
+  spatial_cv_folds: 5
+  spatial_buffer_km: 2
+  temporal_holdout_years: [2023, 2024]
+  report_dir: "data/outputs/validation"
+
+logging:
+  level: "INFO"
+  tensorboard: true
+  checkpoint_frequency: 1
+  log_dir: "data/logs"
+  model_dir: "data/models"

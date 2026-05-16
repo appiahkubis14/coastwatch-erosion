@@ -1,0 +1,83 @@
+# Coastal Erosion Digital Twin — Dependencies
+# Copernicus Master's in Digital Earth | Samuel Appiah Kubi
+
+# Core scientific stack
+numpy>=1.24.0
+scipy>=1.10.0
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+scikit-learn>=1.3.0
+scikit-image>=0.21.0
+
+# Geospatial
+rasterio>=1.3.6
+fiona>=1.9.4
+shapely>=2.0.0
+geopandas>=0.13.0
+pyproj>=3.5.0
+rioxarray>=0.14.0
+xarray>=2023.6.0
+netCDF4>=1.6.4
+h5py>=3.9.0
+GDAL>=3.6.0
+
+# Remote sensing / EO
+sentinelsat>=1.2.1
+cdsapi>=0.5.1
+leafmap>=0.26.0
+eolearn>=1.4.0
+eo-learn-core>=1.4.0
+
+# Deep learning
+torch>=2.0.0
+torchvision>=0.15.0
+timm>=0.9.0
+einops>=0.6.1
+monai>=1.2.0
+
+# Image processing
+opencv-python>=4.8.0
+Pillow>=10.0.0
+imageio>=2.31.0
+
+# Visualization / Dashboard
+folium>=0.14.0
+plotly>=5.15.0
+bokeh>=3.2.0
+ipywidgets>=8.0.0
+
+# Data formats / export
+pyarrow>=12.0.0
+pystac>=1.8.0
+pystac-client>=0.7.0
+rio-cogeo>=4.0.0
+geojson>=3.0.0
+
+# Signal processing / statistics
+statsmodels>=0.14.0
+pykalman>=0.9.5
+
+# Cloud masking
+s2cloudless>=1.7.0
+
+# Utilities
+pyyaml>=6.0
+tqdm>=4.65.0
+requests>=2.31.0
+httpx>=0.24.0
+python-dotenv>=1.0.0
+click>=8.1.0
+loguru>=0.7.0
+joblib>=1.3.0
+psutil>=5.9.0
+tensorboard>=2.13.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Jupyter
+jupyter>=1.0.0
+jupyterlab>=4.0.0
+ipykernel>=6.25.0
