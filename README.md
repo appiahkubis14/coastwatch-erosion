@@ -1,4 +1,4 @@
-# 🌊 Coastal Erosion Digital Twin
+# 🌊 Coastal Erosion Digital Twin.
 
 **ESA Copernicus pipeline for shoreline change detection and forecasting on the West African coast**
 
